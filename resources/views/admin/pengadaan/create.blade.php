@@ -181,9 +181,11 @@
                         Batal
                     </a>
 
-                     <button type="submit" class="btn btn-success">
-        <i class="fas fa-save"></i> Simpan & Bayar
-    </button>
+                    <button type="submit"
+                        class="btn btn-success"
+                        onclick="this.disabled=true; this.innerText='Menyimpan...'; this.form.submit();">
+                        Simpan Pengadaan
+                    </button>
 
                 </div>
 

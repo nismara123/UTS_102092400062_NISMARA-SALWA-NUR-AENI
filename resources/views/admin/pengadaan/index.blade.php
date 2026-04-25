@@ -1,27 +1,31 @@
-
 @extends('admin.layouts.app')
 
 @section('content')
 
 <div class="container-fluid px-4 py-4">
 
+    <!-- HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
+
         <div>
-            <h3 class="fw-bold mb-1">Pengadaan Stok</h3>
-            <small class="text-muted">
+            <h2 class="fw-bold mb-1">Pengadaan Stok</h2>
+            <p class="text-muted mb-0">
                 Monitoring pengadaan & pembayaran
-            </small>
+            </p>
         </div>
 
         <a href="{{ route('pengadaan.create') }}"
-           class="btn btn-danger">
-            <i class="fas fa-plus me-1"></i>
+           class="btn btn-danger rounded-pill px-4">
+            <i class="fas fa-plus me-2"></i>
             Tambah Pengadaan
         </a>
+
     </div>
 
 
-    <div class="card border-0 shadow-sm">
+
+    <!-- TABLE -->
+    <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body">
 
             <div class="table-responsive">
@@ -34,11 +38,11 @@
                             <th>Tanggal</th>
                             <th>Supplier</th>
                             <th>Total</th>
-                            <th>Status Supplier</th>
                             <th>Status Pembayaran</th>
                             <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
+
 
                     <tbody>
 
@@ -46,39 +50,27 @@
 
                     <tr>
 
-                        <td>{{ $item->id_pengadaan }}</td>
+                        <!-- ID -->
+                        <td class="fw-semibold">
+                            {{ $item->id_pengadaan }}
+                        </td>
 
+
+                        <!-- TANGGAL -->
                         <td>
                             {{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y') }}
                         </td>
 
+
+                        <!-- SUPPLIER -->
                         <td>
                             {{ $item->supplier->nama_supplier ?? '-' }}
                         </td>
 
-                        <td>
+
+                        <!-- TOTAL -->
+                        <td class="fw-semibold">
                             Rp {{ number_format($item->total_harga,0,',','.') }}
-                        </td>
-
-                        <!-- STATUS SUPPLIER -->
-                        <td>
-
-                            @if($item->status == 'Disetujui')
-                                <span class="badge bg-success">
-                                    Setuju
-                                </span>
-
-                            @elseif($item->status == 'Menunggu')
-                                <span class="badge bg-warning text-dark">
-                                    Menunggu
-                                </span>
-
-                            @else
-                                <span class="badge bg-danger">
-                                    Ditolak
-                                </span>
-                            @endif
-
                         </td>
 
 
@@ -86,41 +78,41 @@
                         <!-- STATUS PEMBAYARAN -->
                         <td>
 
-                        @if($item->pembayaran)
+                            @if($item->pembayaran)
 
-                            @if($item->pembayaran->status_pembayaran == 'lunas')
+                                @if($item->pembayaran->status_pembayaran == 'lunas')
 
-                                <span class="badge bg-success">
-                                    Lunas
-                                </span>
+                                    <span class="badge bg-success px-3 py-2">
+                                        Lunas
+                                    </span>
 
-                            @elseif($item->pembayaran->status_pembayaran == 'pending')
+                                @elseif($item->pembayaran->status_pembayaran == 'pending')
 
-                                <span class="badge bg-warning text-dark">
-                                    Pending
-                                </span>
+                                    <span class="badge bg-warning text-dark px-3 py-2">
+                                        Pending
+                                    </span>
 
-                            @elseif($item->pembayaran->status_pembayaran == 'expire')
+                                @elseif($item->pembayaran->status_pembayaran == 'expire')
 
-                                <span class="badge bg-secondary">
-                                    Expired
-                                </span>
+                                    <span class="badge bg-secondary px-3 py-2">
+                                        Expired
+                                    </span>
+
+                                @else
+
+                                    <span class="badge bg-danger px-3 py-2">
+                                        Gagal
+                                    </span>
+
+                                @endif
 
                             @else
 
-                                <span class="badge bg-danger">
-                                    Gagal
+                                <span class="badge bg-light text-dark px-3 py-2">
+                                    Belum Bayar
                                 </span>
 
                             @endif
-
-                        @else
-
-                            <span class="badge bg-light text-dark">
-                                Belum Bayar
-                            </span>
-
-                        @endif
 
                         </td>
 
@@ -130,7 +122,8 @@
                         <td class="text-center">
 
                             <a href="{{ route('pengadaan.show',$item->id) }}"
-                               class="btn btn-sm btn-primary">
+                               class="btn btn-sm btn-primary rounded-circle"
+                               style="width:36px;height:36px;">
                                 <i class="fas fa-eye"></i>
                             </a>
 
@@ -141,9 +134,9 @@
                     @empty
 
                     <tr>
-                        <td colspan="7"
-                            class="text-center py-4 text-muted">
-                            Tidak ada data
+                        <td colspan="6"
+                            class="text-center py-5 text-muted">
+                            Tidak ada data pengadaan
                         </td>
                     </tr>
 
@@ -152,6 +145,24 @@
                     </tbody>
 
                 </table>
+
+            </div>
+
+
+
+            <!-- PAGINATION -->
+            <div class="d-flex justify-content-between align-items-center mt-4">
+
+                <small class="text-muted">
+                    Menampilkan
+                    {{ $pengadaanStok->firstItem() ?? 0 }}
+                    -
+                    {{ $pengadaanStok->lastItem() ?? 0 }}
+                    dari
+                    {{ $pengadaanStok->total() }} data
+                </small>
+
+                {{ $pengadaanStok->links('pagination::bootstrap-5') }}
 
             </div>
 

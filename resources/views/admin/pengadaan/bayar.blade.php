@@ -55,20 +55,20 @@ document.getElementById('pay-button').onclick = function () {
 
     snap.pay('{{ $snapToken }}', {
 
-        onSuccess: function(result) {
-            window.location.href =
-            '/invoice/{{ $pembayaran->id }}';
-        },
+onSuccess: function(result){
+    window.location.href =
+    '/payment-success/{{ $pembayaran->id }}';
+},
 
-        onPending: function(result) {
-            alert('Menunggu pembayaran');
-        },
+    onPending: function(result){
+        alert('Menunggu pembayaran');
+    },
 
-        onError: function(result) {
-            alert('Pembayaran gagal');
-        }
+    onError: function(result){
+        alert('Pembayaran gagal');
+    }
 
-    });
+});
 
 }
 </script>

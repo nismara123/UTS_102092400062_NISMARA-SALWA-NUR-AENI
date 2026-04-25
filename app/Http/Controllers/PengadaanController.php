@@ -22,7 +22,11 @@ class PengadaanController extends Controller
 
     public function index(Request $request)
     {
-        $query = Pengadaan::with('supplier');
+        $query = Pengadaan::with([
+        'supplier',
+        'pembayaran'
+
+        ]);
 
         if ($request->search) {
             $search = $request->search;
@@ -60,87 +64,92 @@ class PengadaanController extends Controller
         ));
     }
 
-    public function store(Request $request)
-    {
-        $cek = $this->hariLiburService->isHariLibur($request->tanggal);
+public function store(Request $request)
+{
+    $cek = $this->hariLiburService->isHariLibur($request->tanggal);
 
-        if ($cek['libur']) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'tanggal' => "Tanggal ini hari libur ({$cek['nama']})"
-                ]);
-        }
+    if ($cek['libur']) {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'tanggal' => "Tanggal ini hari libur ({$cek['nama']})"
+            ]);
+    }
 
-        $request->validate([
-            'supplier_id' => 'required|exists:suppliers,id',
-            'tanggal' => 'required|date',
-            'barang_id' => 'required|array',
-            'barang_id.*' => 'required|exists:barangs,id',
-            'jumlah_pesan' => 'required|array',
-            'jumlah_pesan.*' => 'required|integer|min:1',
-            'harga_satuan' => 'required|array',
-            'harga_satuan.*' => 'required|numeric|min:0',
+    $request->validate([
+        'supplier_id' => 'required|exists:suppliers,id',
+        'tanggal' => 'required|date',
+        'barang_id' => 'required|array|min:1',
+        'barang_id.*' => 'required|exists:barangs,id',
+        'jumlah_pesan' => 'required|array',
+        'jumlah_pesan.*' => 'required|integer|min:1',
+        'harga_satuan' => 'required|array',
+        'harga_satuan.*' => 'required|numeric|min:0',
+    ]);
+
+    DB::beginTransaction();
+
+    try {
+
+        // ===============================
+        // SIMPAN HEADER PENGADAAN
+        // ===============================
+        $pengadaan = Pengadaan::create([
+            'id_pengadaan' => Pengadaan::generateIdPengadaan(),
+            'tanggal'      => $request->tanggal,
+            'suppliers_id' => $request->supplier_id,
+            'total_harga'  => 0,
+            'status'       => 'Menunggu',
         ]);
 
-        DB::beginTransaction();
+        $totalHarga = 0;
 
-        try {
+        // ===============================
+        // SIMPAN DETAIL BARANG
+        // ===============================
+        foreach ($request->barang_id as $i => $barangId) {
 
-            // simpan header pengadaan
-            $pengadaan = Pengadaan::create([
-                'id_pengadaan' => Pengadaan::generateIdPengadaan(),
-                'tanggal' => $request->tanggal,
-                'suppliers_id' => $request->supplier_id,
-                'total_harga' => 0,
-                'status' => 'Menunggu',
+            $jumlah = $request->jumlah_pesan[$i];
+            $harga  = $request->harga_satuan[$i];
+
+            $subtotal = $jumlah * $harga;
+
+            $totalHarga += $subtotal;
+
+            DetailPengadaan::create([
+                'pengadaan_stok_id' => $pengadaan->id,
+                'barangs_id'        => $barangId,
+                'jumlah_pesan'      => $jumlah,
+                'harga_satuan'      => $harga,
+                'subtotal'          => $subtotal,
             ]);
-
-            $totalHarga = 0;
-
-            // simpan detail barang
-            foreach ($request->barang_id as $i => $barangId) {
-
-                $jumlah = $request->jumlah_pesan[$i];
-                $harga = $request->harga_satuan[$i];
-                $subtotal = $jumlah * $harga;
-
-                $totalHarga += $subtotal;
-
-                DetailPengadaan::create([
-                    'pengadaan_stok_id' => $pengadaan->id,
-                    'barangs_id' => $barangId,
-                    'jumlah_pesan' => $jumlah,
-                    'harga_satuan' => $harga,
-                    'subtotal' => $subtotal,
-                ]);
-            }
-
-            // update total
-            $pengadaan->update([
-                'total_harga' => $totalHarga
-            ]);
-
-            DB::commit();
-
-            // redirect ke pembayaran
-           return redirect('/bayar/' . $pengadaan->id);
-
-        } catch (\Exception $e) {
-
-            DB::rollBack();
-
-            Log::error($e->getMessage());
-
-            return back()
-                ->withInput()
-                ->with('error', 'Gagal menyimpan pengadaan');
         }
+
+        // ===============================
+        // UPDATE TOTAL HARGA
+        // ===============================
+        $pengadaan->update([
+            'total_harga' => $totalHarga
+        ]);
+
+        DB::commit();
+
+        // redirect ke pembayaran
+        return redirect('/bayar/' . $pengadaan->id);
+
+    } catch (\Exception $e) {
+
+        DB::rollBack();
+
+        return back()
+            ->withInput()
+            ->with('error', 'Gagal menyimpan pengadaan : ' . $e->getMessage());
     }
+}
 
     public function show($id)
     {
-        $pengadaan = Pengadaan::with(['details.barang', 'supplier'])->findOrFail($id);
+        $pengadaan = Pengadaan::with(['details.barang', 'supplier','pembayaran'])->findOrFail($id);
 
         return view('admin.pengadaan.show', compact('pengadaan'));
     }

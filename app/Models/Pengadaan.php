@@ -54,11 +54,11 @@ class Pengadaan extends Model
         return 'PGD-' . date('Ymd') . '-' . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
     }
 
-    public function pembayaran()
+   public function pembayaran()
 {
     return $this->hasOne(
         Pembayaran::class,
         'pengadaan_stok_id'
-    );
+    )->latestOfMany();
 }
 }

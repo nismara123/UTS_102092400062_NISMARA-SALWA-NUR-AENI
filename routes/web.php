@@ -181,17 +181,8 @@ Route::get('suppliers/peta', [SupplierController::class, 'petaSemuaSupplier'])
 
 
 
-Route::get('/bayar/{id}',
-    [PembayaranController::class,'bayar']);
-
-Route::get('/payment-success/{id}',
-    [PembayaranController::class,'success']);
-
-Route::get('/invoice/{id}',
-    [PembayaranController::class,'invoice']);
-
-Route::post('/midtrans/callback',
-[PembayaranController::class,'callback']);
-
-Route::get('/invoice/pdf/{id}',
-[PembayaranController::class,'downloadPdf']);
+Route::get('/bayar/{id}', [PembayaranController::class,'bayar']);
+Route::get('/payment-success/{id}', [PembayaranController::class,'success']);
+Route::get('/invoice/{id}', [PembayaranController::class,'invoice']);
+Route::post('/midtrans/callback', [PembayaranController::class,'callback']);
+Route::get('/invoice/pdf/{id}', [PembayaranController::class,'downloadPdf']);
