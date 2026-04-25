@@ -12,8 +12,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class PembayaranController extends Controller
 {
-
-
     private function midtransConfig()
     {
         Config::$serverKey    = env('MIDTRANS_SERVER_KEY');
